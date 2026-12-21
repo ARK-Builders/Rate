@@ -5,9 +5,10 @@ import android.content.Intent
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
-import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.appwidget.state.getAppWidgetState
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import dev.arkbuilders.rate.feature.quickwidget.di.QuickWidgetComponentHolder
-import dev.arkbuilders.rate.feature.quickwidget.presentation.QuickCalculationsWidgetReceiver
+import dev.arkbuilders.rate.feature.quickwidget.presentation.QuickWidgetUpdater
 
 class AddNewCalculationAction : ActionCallback {
     override suspend fun onAction(
@@ -15,14 +16,11 @@ class AddNewCalculationAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
-        QuickWidgetComponentHolder.provide(context).analyticsManager()
-            .logEvent("quick_widget_add_calculation_clicked")
-
-        var groupId: Long? = null
-
-        updateAppWidgetState(context, glanceId) { pref ->
-            groupId = pref[QuickCalculationsWidgetReceiver.currentGroupIdKey]
-        }
+        val component = QuickWidgetComponentHolder.provide(context)
+        component.analyticsManager().logEvent("quick_widget_add_calculation_clicked")
+        val prefs = getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId)
+        val state = component.widgetUpdater().snapshot()
+        val groupId = state?.page(prefs[QuickWidgetUpdater.currentGroupIdKey])?.group?.id
         context.startActivity(
             Intent().apply {
                 setClassName(context, "dev.arkbuilders.rate.presentation.MainActivity")
