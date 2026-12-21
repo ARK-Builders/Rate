@@ -2,19 +2,16 @@ package dev.arkbuilders.rate.feature.quickwidget.di
 
 import dagger.Component
 import dev.arkbuilders.rate.core.domain.repo.AnalyticsManager
-import dev.arkbuilders.rate.core.domain.repo.GroupRepo
+import dev.arkbuilders.rate.core.domain.repo.CurrencyRepo
 import dev.arkbuilders.rate.feature.quick.di.QuickComponent
-import dev.arkbuilders.rate.feature.quick.domain.repo.QuickRepo
-import dev.arkbuilders.rate.feature.quick.domain.usecase.GetSortedPinnedQuickCalculationsUseCase
+import dev.arkbuilders.rate.feature.quickwidget.presentation.QuickWidgetUpdater
 
 @QuickWidgetScope
 @Component(dependencies = [QuickComponent::class])
 interface QuickWidgetComponent {
-    fun quickRepo(): QuickRepo
+    fun widgetUpdater(): QuickWidgetUpdater
 
-    fun groupRepo(): GroupRepo
-
-    fun getPinnedQuickCalculationUseCase(): GetSortedPinnedQuickCalculationsUseCase
+    fun currencyRepo(): CurrencyRepo
 
     fun analyticsManager(): AnalyticsManager
 }

@@ -5,7 +5,6 @@ import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import dev.arkbuilders.rate.feature.quickwidget.di.QuickWidgetComponentHolder
-import dev.arkbuilders.rate.feature.quickwidget.presentation.QuickCalculationsWidgetReceiver
 
 class NextPageAction : ActionCallback {
     override suspend fun onAction(
@@ -13,19 +12,8 @@ class NextPageAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
-        QuickWidgetComponentHolder.provide(context).analyticsManager()
-            .logEvent("quick_widget_next_group_clicked")
-
-        QuickCalculationsWidgetReceiver.updateWidgetNewGroup(
-            context = context,
-            glanceId = glanceId,
-            findNewIndex = { currentIndex, lastIndex ->
-                var newIndex = currentIndex?.let { it + 1 } ?: 0
-                if (newIndex > lastIndex) {
-                    newIndex = 0
-                }
-                newIndex
-            },
-        )
+        val component = QuickWidgetComponentHolder.provide(context)
+        component.analyticsManager().logEvent("quick_widget_next_group_clicked")
+        component.widgetUpdater().changeGroup(context, glanceId, offset = 1)
     }
 }

@@ -33,9 +33,10 @@ class QuickRepoImpl @Inject constructor(
 
     override fun allFlow() =
         dao.allFlow().map { list ->
-            val groups = groupRepo.getAllSorted(GroupFeatureType.Quick)
-            list.map { roomCalculation ->
-                val group = groups.find { it.id == roomCalculation.groupId }!!
+            val groups = groupRepo.getAllSorted(GroupFeatureType.Quick).associateBy { it.id }
+            list.mapNotNull { roomCalculation ->
+                // A group can be deleted between the calculation and group queries.
+                val group = groups[roomCalculation.groupId] ?: return@mapNotNull null
                 roomCalculation.toQuickCalculation(group)
             }
         }
