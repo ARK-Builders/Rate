@@ -3,6 +3,7 @@ package dev.arkbuilders.rate.feature.quick.di
 import dagger.Module
 import dagger.Provides
 import dev.arkbuilders.rate.core.db.dao.QuickCalculationDao
+import dev.arkbuilders.rate.core.domain.repo.CurrencyRepo
 import dev.arkbuilders.rate.core.domain.repo.GroupRepo
 import dev.arkbuilders.rate.core.domain.usecase.ConvertWithRateUseCase
 import dev.arkbuilders.rate.feature.quick.data.QuickRepoImpl
@@ -21,10 +22,10 @@ class QuickModule {
     @QuickScope
     @Provides
     fun getSortedPinnedQuickCalculationsUseCase(
-        quickRepo: QuickRepo,
+        currencyRepo: CurrencyRepo,
         convertWithRateUseCase: ConvertWithRateUseCase,
     ) = GetSortedPinnedQuickCalculationsUseCase(
-        quickRepo,
+        currencyRepo,
         convertWithRateUseCase,
     )
 }

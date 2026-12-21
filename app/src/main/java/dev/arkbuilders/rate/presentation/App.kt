@@ -17,6 +17,8 @@ import dev.arkbuilders.rate.core.di.DaggerCoreComponent
 import dev.arkbuilders.rate.core.domain.AppConfig
 import dev.arkbuilders.rate.core.domain.BuildConfigFields
 import dev.arkbuilders.rate.core.domain.repo.PreferenceKey
+import dev.arkbuilders.rate.feature.quickwidget.di.QuickWidgetComponentHolder
+import dev.arkbuilders.rate.feature.quickwidget.presentation.QuickWidgetUpdater
 import dev.arkbuilders.rate.feature.quickwidget.worker.QuickCalculationsWidgetRefreshWorker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +45,9 @@ class App : Application(), Configuration.Provider, CoreComponentProvider {
             QuickCalculationsWidgetRefreshWorker::class.java,
             QuickCalculationsWidgetRefreshWorker.NAME,
         )
+        if (QuickWidgetUpdater.hasWidgets(this)) {
+            QuickWidgetComponentHolder.provide(this).widgetUpdater().start(this)
+        }
     }
 
     private fun buildConfigFields() =

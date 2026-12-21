@@ -1,21 +1,21 @@
 package dev.arkbuilders.rate.feature.quickwidget.worker
 
 import android.content.Context
-import android.content.Intent
+import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import dev.arkbuilders.rate.feature.quickwidget.presentation.QuickCalculationsWidgetReceiver
+import dev.arkbuilders.rate.feature.quickwidget.di.QuickWidgetComponentHolder
+import dev.arkbuilders.rate.feature.quickwidget.presentation.QuickCalculationsWidget
+import dev.arkbuilders.rate.feature.quickwidget.presentation.QuickWidgetUpdater
 
 class QuickCalculationsWidgetRefreshWorker(
     params: WorkerParameters,
-    private val context: Context,
+    context: Context,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val intent =
-            Intent(applicationContext, QuickCalculationsWidgetReceiver::class.java).apply {
-                action = QuickCalculationsWidgetReceiver.PINNED_CALCULATIONS_REFRESH
-            }
-        applicationContext.sendBroadcast(intent)
+        if (!QuickWidgetUpdater.hasWidgets(applicationContext)) return Result.success()
+        QuickWidgetComponentHolder.provide(applicationContext).currencyRepo().updateRates()
+        QuickCalculationsWidget().updateAll(applicationContext)
         return Result.success()
     }
 

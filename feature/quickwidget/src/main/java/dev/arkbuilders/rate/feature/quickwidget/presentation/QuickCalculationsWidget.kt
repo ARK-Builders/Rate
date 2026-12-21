@@ -1,6 +1,9 @@
 package dev.arkbuilders.rate.feature.quickwidget.presentation
 
 import android.content.Context
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
@@ -30,7 +33,6 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import dev.arkbuilders.rate.core.domain.model.GroupFeatureType
 import dev.arkbuilders.rate.core.presentation.CoreRDrawable
 import dev.arkbuilders.rate.core.presentation.CoreRString
 import dev.arkbuilders.rate.core.presentation.theme.ArkColor
@@ -45,15 +47,17 @@ class QuickCalculationsWidget : GlanceAppWidget() {
         context: Context,
         id: GlanceId,
     ) {
-        val quickComponent = QuickWidgetComponentHolder.provide(context)
-        val getPinnedUseCase = quickComponent.getPinnedQuickCalculationUseCase()
-        val pinned = getPinnedUseCase.invoke()
-        val groups = quickComponent.groupRepo().getAllSorted(GroupFeatureType.Quick)
+        val updater = QuickWidgetComponentHolder.provide(context).widgetUpdater()
+        val initialState = updater.snapshot()
         provideContent {
-            val prefs = currentState<Preferences>()
-            val groupId = prefs[QuickCalculationsWidgetReceiver.currentGroupIdKey]
-            val quickCalculationsList = pinned.filter { it.calculation.group.id == groupId }
-            val displayGroup = groups.find { it.id == groupId }
+            val state by updater.state.collectAsState(initialState)
+            val savedId = currentState<Preferences>()[QuickWidgetUpdater.currentGroupIdKey]
+            val page = state?.page(savedId)
+            if (state != null && savedId != page?.group?.id) {
+                LaunchedEffect(savedId, page?.group?.id) {
+                    updater.changeGroup(context, id, offset = 0)
+                }
+            }
             Column(
                 modifier =
                     GlanceModifier.fillMaxSize().background(Color.White)
@@ -79,7 +83,7 @@ class QuickCalculationsWidget : GlanceAppWidget() {
                                 fontWeight = FontWeight.Medium,
                             ),
                     )
-                    displayGroup?.let { group ->
+                    page?.group?.let { group ->
                         Text(
                             modifier = GlanceModifier.defaultWeight(),
                             text = group.name,
@@ -131,7 +135,7 @@ class QuickCalculationsWidget : GlanceAppWidget() {
                     )
                 }
                 LazyColumn(modifier = GlanceModifier.fillMaxHeight()) {
-                    items(quickCalculationsList) { quick ->
+                    items(page?.calculations.orEmpty()) { quick ->
                         Column {
                             QuickCalculationItem(
                                 quick = quick,
