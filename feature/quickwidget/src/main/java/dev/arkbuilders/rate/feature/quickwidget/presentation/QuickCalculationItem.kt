@@ -32,7 +32,7 @@ fun QuickCalculationItem(
         modifier = GlanceModifier.padding(vertical = 2.dp),
     ) {
         Image(
-            modifier = GlanceModifier.size(24.dp),
+            modifier = GlanceModifier.size(30.dp),
             provider =
                 ImageProvider(
                     IconUtils.iconForCurrCode(
@@ -69,7 +69,7 @@ fun QuickCalculationItem(
             for (toAmount in quick.actualTo) {
                 Row(modifier = GlanceModifier.fillMaxWidth()) {
                     Image(
-                        modifier = GlanceModifier.size(16.dp),
+                        modifier = GlanceModifier.size(20.dp),
                         provider =
                             ImageProvider(
                                 IconUtils.iconForCurrCode(

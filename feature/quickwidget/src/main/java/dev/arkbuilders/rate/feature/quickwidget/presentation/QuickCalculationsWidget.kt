@@ -36,11 +36,14 @@ import androidx.glance.unit.ColorProvider
 import dev.arkbuilders.rate.core.presentation.CoreRDrawable
 import dev.arkbuilders.rate.core.presentation.CoreRString
 import dev.arkbuilders.rate.core.presentation.theme.ArkColor
+import dev.arkbuilders.rate.feature.quickwidget.R
 import dev.arkbuilders.rate.feature.quickwidget.di.QuickWidgetComponentHolder
 import dev.arkbuilders.rate.feature.quickwidget.presentation.action.AddNewCalculationAction
 import dev.arkbuilders.rate.feature.quickwidget.presentation.action.NextPageAction
 import dev.arkbuilders.rate.feature.quickwidget.presentation.action.OpenAppAction
 import dev.arkbuilders.rate.feature.quickwidget.presentation.action.PreviousPageAction
+
+private val headerIconModifier = GlanceModifier.size(30.dp).padding(5.dp)
 
 class QuickCalculationsWidget : GlanceAppWidget() {
     override suspend fun provideGlance(
@@ -64,15 +67,19 @@ class QuickCalculationsWidget : GlanceAppWidget() {
                         .padding(horizontal = 12.dp),
             ) {
                 Row(
-                    modifier = GlanceModifier.fillMaxWidth().padding(top = 8.dp),
+                    modifier = GlanceModifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.Vertical.CenterVertically,
                 ) {
                     Image(
                         modifier =
-                            GlanceModifier.size(24.dp).padding(4.dp)
-                                .clickable(actionRunCallback<AddNewCalculationAction>()),
+                            headerIconModifier.clickable(
+                                actionRunCallback<AddNewCalculationAction>(),
+                            ),
                         provider = ImageProvider(CoreRDrawable.ic_app_logo),
-                        contentDescription = null,
+                        contentDescription =
+                            context.getString(
+                                CoreRString.quick_add_new_calculation,
+                            ),
                     )
                     Text(
                         modifier = GlanceModifier.defaultWeight(),
@@ -95,43 +102,37 @@ class QuickCalculationsWidget : GlanceAppWidget() {
                         )
                         Image(
                             modifier =
-                                GlanceModifier.size(24.dp).padding(4.dp)
-                                    .clickable(actionRunCallback<PreviousPageAction>()),
+                                headerIconModifier.clickable(
+                                    actionRunCallback<PreviousPageAction>(),
+                                ),
                             provider = ImageProvider(CoreRDrawable.ic_chevron_left),
-                            contentDescription = null,
+                            contentDescription = context.getString(CoreRString.back),
                         )
 
                         Image(
                             modifier =
-                                GlanceModifier.size(24.dp).padding(4.dp)
-                                    .clickable(actionRunCallback<NextPageAction>()),
+                                headerIconModifier.clickable(
+                                    actionRunCallback<NextPageAction>(),
+                                ),
                             provider = ImageProvider(CoreRDrawable.ic_chevron_right),
-                            contentDescription = null,
+                            contentDescription = context.getString(CoreRString.next),
                         )
                     }
                     Image(
                         modifier =
-                            GlanceModifier.size(24.dp).padding(4.dp)
-                                .clickable(actionRunCallback<AddNewCalculationAction>()),
-                        provider =
-                            ImageProvider(
-                                CoreRDrawable.ic_add_circle,
+                            headerIconModifier.clickable(
+                                actionRunCallback<AddNewCalculationAction>(),
                             ),
-                        contentDescription = null,
+                        provider = ImageProvider(CoreRDrawable.ic_add_circle),
+                        contentDescription =
+                            context.getString(
+                                CoreRString.quick_add_new_calculation,
+                            ),
                     )
-                    Text(
-                        modifier =
-                            GlanceModifier
-                                .clickable(actionRunCallback<OpenAppAction>()),
-                        text = context.getString(CoreRString.quick_open_app),
-                        style =
-                            TextStyle(
-                                color =
-                                    ColorProvider(
-                                        ArkColor.Primary,
-                                    ),
-                                fontWeight = FontWeight.Medium,
-                            ),
+                    Image(
+                        modifier = headerIconModifier.clickable(actionRunCallback<OpenAppAction>()),
+                        provider = ImageProvider(R.drawable.ic_arrow_up_right),
+                        contentDescription = context.getString(CoreRString.quick_open_app),
                     )
                 }
                 LazyColumn(modifier = GlanceModifier.fillMaxHeight()) {
