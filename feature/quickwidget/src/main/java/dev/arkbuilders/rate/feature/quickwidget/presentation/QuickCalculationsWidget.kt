@@ -11,8 +11,10 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
@@ -46,6 +48,8 @@ import dev.arkbuilders.rate.feature.quickwidget.presentation.action.PreviousPage
 private val headerIconModifier = GlanceModifier.size(30.dp).padding(5.dp)
 
 class QuickCalculationsWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(
         context: Context,
         id: GlanceId,
@@ -81,15 +85,19 @@ class QuickCalculationsWidget : GlanceAppWidget() {
                                 CoreRString.quick_add_new_calculation,
                             ),
                     )
-                    Text(
-                        modifier = GlanceModifier.defaultWeight(),
-                        text = context.getString(CoreRString.quick_pinned_calculations),
-                        style =
-                            TextStyle(
-                                color = ColorProvider(ArkColor.TextTertiary),
-                                fontWeight = FontWeight.Medium,
-                            ),
-                    )
+                    if (LocalSize.current.width >= 300.dp) {
+                        Text(
+                            modifier = GlanceModifier.defaultWeight(),
+                            text = context.getString(CoreRString.quick_pinned_calculations),
+                            style =
+                                TextStyle(
+                                    color = ColorProvider(ArkColor.TextTertiary),
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                        )
+                    } else if (page == null) {
+                        Spacer(modifier = GlanceModifier.defaultWeight())
+                    }
                     page?.group?.let { group ->
                         Text(
                             modifier = GlanceModifier.defaultWeight(),
