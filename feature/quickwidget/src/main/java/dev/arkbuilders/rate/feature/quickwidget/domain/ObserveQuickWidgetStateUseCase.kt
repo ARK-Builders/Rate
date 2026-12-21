@@ -28,17 +28,19 @@ class ObserveQuickWidgetStateUseCase @Inject constructor(
                 pinned,
                 timestampRepo.timestampFlow(TimestampType.FetchRates),
             ) { calculations, updatedAt ->
-                getPinned(calculations, updatedAt).groupBy { it.calculation.group.id }
+                // Missing rates can hide a pinned calculation without unpinning it.
+                val byGroup = getPinned(calculations, updatedAt).groupBy { it.calculation.group.id }
+                calculations.isNotEmpty() to byGroup
             }
 
         val quickGroups = groupRepo.allFlow(GroupFeatureType.Quick)
-        return combine(calculationsByGroup, quickGroups) { byGroup, groups ->
+        return combine(calculationsByGroup, quickGroups) { (hasPinned, byGroup), groups ->
             val pages =
                 groups.sortedBy { it.orderIndex }.mapNotNull { group ->
                     val calculations = byGroup[group.id] ?: return@mapNotNull null
                     QuickWidgetPage(group, calculations)
                 }
-            QuickWidgetState(pages)
+            QuickWidgetState(pages, hasPinnedCalculations = hasPinned)
         }.distinctUntilChanged()
     }
 }

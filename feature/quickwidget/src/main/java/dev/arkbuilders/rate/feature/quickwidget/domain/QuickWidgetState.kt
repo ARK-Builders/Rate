@@ -8,7 +8,10 @@ data class QuickWidgetPage(
     val calculations: List<PinnedQuickCalculation>,
 )
 
-data class QuickWidgetState(val pages: List<QuickWidgetPage>) {
+data class QuickWidgetState(
+    val pages: List<QuickWidgetPage>,
+    val hasPinnedCalculations: Boolean,
+) {
     fun page(
         groupId: Long?,
         offset: Int = 0,
