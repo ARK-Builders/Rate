@@ -22,6 +22,7 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -33,6 +34,7 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import dev.arkbuilders.rate.core.presentation.CoreRDrawable
@@ -143,21 +145,37 @@ class QuickCalculationsWidget : GlanceAppWidget() {
                         contentDescription = context.getString(CoreRString.quick_open_app),
                     )
                 }
-                LazyColumn(modifier = GlanceModifier.fillMaxHeight()) {
-                    items(page?.calculations.orEmpty()) { quick ->
-                        Column {
-                            QuickCalculationItem(
-                                quick = quick,
-                                context = context,
-                            )
-                            Spacer(
-                                modifier =
-                                    GlanceModifier
-                                        .fillMaxWidth()
-                                        .height(1.dp)
-                                        .background(Color.Gray.copy(alpha = 0.2f))
-                                        .padding(vertical = 2.dp),
-                            )
+                if (state?.hasPinnedCalculations == false) {
+                    Box(
+                        modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = context.getString(CoreRString.quick_no_pinned_calculations),
+                            style =
+                                TextStyle(
+                                    color = ColorProvider(ArkColor.TextTertiary),
+                                    textAlign = TextAlign.Center,
+                                ),
+                        )
+                    }
+                } else if (page != null) {
+                    LazyColumn(modifier = GlanceModifier.fillMaxHeight()) {
+                        items(page.calculations) { quick ->
+                            Column {
+                                QuickCalculationItem(
+                                    quick = quick,
+                                    context = context,
+                                )
+                                Spacer(
+                                    modifier =
+                                        GlanceModifier
+                                            .fillMaxWidth()
+                                            .height(1.dp)
+                                            .background(Color.Gray.copy(alpha = 0.2f))
+                                            .padding(vertical = 2.dp),
+                                )
+                            }
                         }
                     }
                 }
