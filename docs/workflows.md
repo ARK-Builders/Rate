@@ -41,3 +41,5 @@ This workflow is for GitHub APK releases. It does not publish to Google Play.
 `.github/workflows/fetch-data.yml` updates rates and crypto icons on the `data/currency-icons-and-rates` branch. It can run on schedule or manually through `workflow_dispatch`.
 
 It uses `scripts/update_crypto_data.py` and the `OPENEXCHANGERATES_API_KEY` secret to refresh bundled data, then pushes changes back to the data branch.
+
+The script bundles the top 200 crypto assets by market cap plus the CoinGecko ids in `PINNED_CRYPTO_IDS` (currently `nano`, Nano/XNO), which are kept even when they rank lower. Its unit tests run with `python3 -m unittest discover -s scripts -p 'test_*.py'`.
