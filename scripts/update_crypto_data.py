@@ -51,6 +51,16 @@ COINGECKO_MARKETS_URL  = (
 )
 PER_PAGE               = 250
 
+# CoinGecko ids bundled in addition to the market-cap list, even when they rank
+# below CRYPTO_ASSET_LIMIT. An id that is already in the top list is not added twice.
+PINNED_CRYPTO_IDS = (
+    "nano",  # Nano (XNO): ranks outside the top 200
+)
+COINGECKO_MARKETS_BY_IDS_URL = (
+    "https://api.coingecko.com/api/v3/coins/markets"
+    "?vs_currency=usd&ids={ids}&sparkline=false"
+)
+
 OPENEXCHANGERATES_URL  = "https://openexchangerates.org/api/latest.json?app_id={app_id}"
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -147,6 +157,42 @@ def fetch_coin_list(total: int | None) -> list[dict]:
     if total is not None and len(coins) != total:
         raise RuntimeError(f"Expected {total} crypto assets, got {len(coins)}")
     return coins
+
+
+def add_pinned_coins(coins: list[dict], pinned: list[dict]) -> list[dict]:
+    """Append pinned assets that are not already listed, keeping the top list order."""
+    ids = {coin.get("id") for coin in coins}
+    symbols = {str(coin.get("symbol", "")).upper() for coin in coins}
+    result = list(coins)
+    for coin in pinned:
+        symbol = coin.get("symbol")
+        if coin.get("id") in ids:
+            continue
+        if not is_supported_crypto_symbol(symbol):
+            print(f"  ⚠️  Skipping pinned id={coin.get('id')!r}, symbol={symbol!r}: "
+                  "ticker must contain only ASCII letters and digits", flush=True)
+            continue
+        if symbol.upper() in symbols:
+            print(f"  ⚠️  Skipping pinned id={coin.get('id')!r}, symbol={symbol!r}: "
+                  "duplicate ticker", flush=True)
+            continue
+        ids.add(coin.get("id"))
+        symbols.add(symbol.upper())
+        result.append(coin)
+    return result
+
+
+def fetch_pinned_coins(pinned_ids: tuple[str, ...] = PINNED_CRYPTO_IDS) -> list[dict]:
+    if not pinned_ids:
+        return []
+    url = COINGECKO_MARKETS_BY_IDS_URL.format(ids=",".join(pinned_ids))
+    print(f"  📌 Fetching pinned assets: {', '.join(pinned_ids)} …", flush=True)
+    batch = json.loads(fetch_with_retry(url, label="pinned assets").decode())
+    found = {coin.get("id") for coin in batch}
+    missing = [coin_id for coin_id in pinned_ids if coin_id not in found]
+    if missing:
+        raise RuntimeError(f"Pinned assets not returned by CoinGecko: {', '.join(missing)}")
+    return batch
 
 
 def android_bitmap_extension(image_bytes: bytes) -> str:
@@ -343,6 +389,9 @@ def main() -> None:
     print(f"\n[1/5] Fetching top {CRYPTO_ASSET_LIMIT} assets from CoinGecko …")
     coins = fetch_coin_list(CRYPTO_ASSET_LIMIT)
     validate_crypto_assets(coins)
+    time.sleep(COINGECKO_LIST_DELAY)
+    coins = add_pinned_coins(coins, fetch_pinned_coins())
+    validate_crypto_assets(coins, expected_count=len(coins))
     print(f"  ✅ {len(coins)} assets retrieved and validated.")
 
     fiat_data = fetch_fiat_rates()
