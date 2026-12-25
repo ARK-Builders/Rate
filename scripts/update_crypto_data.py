@@ -54,7 +54,7 @@ PER_PAGE               = 250
 # CoinGecko ids bundled in addition to the market-cap list, even when they rank
 # below CRYPTO_ASSET_LIMIT. An id that is already in the top list is not added twice.
 PINNED_CRYPTO_IDS = (
-    "nano",  # Nano (XNO): feeless, instant payments; ranks outside the top 200
+    "nano",  # Nano (XNO): ranks outside the top 200
 )
 COINGECKO_MARKETS_BY_IDS_URL = (
     "https://api.coingecko.com/api/v3/coins/markets"
