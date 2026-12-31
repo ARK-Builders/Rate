@@ -48,11 +48,11 @@ sealed class PairAlertEffect {
 
     data class SelectTab(val groupId: Long) : PairAlertEffect()
 
-    data class ShowSnackbarAdded(
+    data class ShowSnackBarAdded(
         val pair: PairAlert,
     ) : PairAlertEffect()
 
-    data class ShowRemovedSnackbar(val pair: PairAlert) : PairAlertEffect()
+    data class ShowRemovedSnackBar(val pair: PairAlert) : PairAlertEffect()
 }
 
 class PairAlertViewModel(
@@ -63,7 +63,8 @@ class PairAlertViewModel(
     private val groupReorderSwapUseCase: GroupReorderSwapUseCase,
     private val notificationPermissionHelper: NotificationPermissionHelper,
 ) : ViewModel(), OrbitContainerHost<PairAlertScreenState, PairAlertScreenState, PairAlertEffect> {
-    override val container: OrbitContainer<PairAlertScreenState, PairAlertScreenState, PairAlertEffect> =
+    override val container:
+        OrbitContainer<PairAlertScreenState, PairAlertScreenState, PairAlertEffect> =
         orbitContainer(
             PairAlertScreenState(),
         )
@@ -98,7 +99,7 @@ class PairAlertViewModel(
             val pair = pairAlertRepo.getById(newPairId) ?: return@intent
             initPages()
             postSideEffect(PairAlertEffect.SelectTab(pair.group.id))
-            postSideEffect(PairAlertEffect.ShowSnackbarAdded(pair))
+            postSideEffect(PairAlertEffect.ShowSnackBarAdded(pair))
         }
 
     fun onNewPair(pairId: Long? = null) =
@@ -133,7 +134,7 @@ class PairAlertViewModel(
         intent {
             val deleted = pairAlertRepo.delete(pairAlert.id)
             if (deleted)
-                postSideEffect(PairAlertEffect.ShowRemovedSnackbar(pairAlert))
+                postSideEffect(PairAlertEffect.ShowRemovedSnackBar(pairAlert))
         }
 
     fun undoDelete(pair: PairAlert) =

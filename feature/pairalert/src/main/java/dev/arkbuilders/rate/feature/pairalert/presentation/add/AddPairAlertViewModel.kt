@@ -68,8 +68,10 @@ class AddPairAlertViewModel(
     private val convertUseCase: ConvertWithRateUseCase,
     private val getGroupByIdOrCreateDefaultUseCase: GetGroupByIdOrCreateDefaultUseCase,
     private val analyticsManager: AnalyticsManager,
-) : ViewModel(), OrbitContainerHost<AddPairAlertScreenState, AddPairAlertScreenState, AddPairAlertScreenEffect> {
-    override val container: OrbitContainer<AddPairAlertScreenState, AddPairAlertScreenState, AddPairAlertScreenEffect> =
+) : ViewModel(),
+    OrbitContainerHost<AddPairAlertScreenState, AddPairAlertScreenState, AddPairAlertScreenEffect> {
+    override val container:
+        OrbitContainer<AddPairAlertScreenState, AddPairAlertScreenState, AddPairAlertScreenEffect> =
         orbitContainer(AddPairAlertScreenState())
 
     init {
