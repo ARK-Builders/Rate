@@ -18,9 +18,9 @@ import dev.arkbuilders.rate.feature.settings.domain.repository.AppLanguageRepo
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 import java.time.OffsetDateTime
 import javax.inject.Inject
 
@@ -34,7 +34,7 @@ data class SettingsScreenState(
     val showLanguagePopup: Boolean = false,
 )
 
-sealed class SettingsScreenEffect() {
+sealed class SettingsScreenEffect {
     data object NavigateToAbout : SettingsScreenEffect()
 
     data object NavigateBack : SettingsScreenEffect()
@@ -44,11 +44,15 @@ class SettingsViewModel(
     private val prefs: Prefs,
     private val timestampRepo: TimestampRepo,
     private val analyticsManager: AnalyticsManager,
-    private val buildConfigFields: BuildConfigFields,
+    buildConfigFields: BuildConfigFields,
     private val languageRepo: AppLanguageRepo,
-) : ViewModel(), ContainerHost<SettingsScreenState, SettingsScreenEffect> {
-    override val container: Container<SettingsScreenState, SettingsScreenEffect> =
-        container(SettingsScreenState(showCrashReports = buildConfigFields.isGooglePlayBuild.not()))
+) : ViewModel(),
+    OrbitContainerHost<SettingsScreenState, SettingsScreenState, SettingsScreenEffect> {
+    override val container:
+        OrbitContainer<SettingsScreenState, SettingsScreenState, SettingsScreenEffect> =
+        orbitContainer(
+            SettingsScreenState(showCrashReports = buildConfigFields.isGooglePlayBuild.not()),
+        )
 
     init {
         intent {

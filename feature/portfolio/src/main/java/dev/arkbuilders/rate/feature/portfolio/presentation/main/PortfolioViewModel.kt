@@ -27,9 +27,10 @@ import dev.arkbuilders.rate.feature.portfolio.presentation.model.NavAsset
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.blockingIntent
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 import java.math.BigDecimal
 import javax.inject.Inject
 
@@ -55,9 +56,9 @@ data class PortfolioDisplayAsset(
 )
 
 sealed class PortfolioScreenEffect {
-    class ShowSnackbarAdded(val assets: List<NavAsset>) : PortfolioScreenEffect()
+    class ShowSnackBarAdded(val assets: List<NavAsset>) : PortfolioScreenEffect()
 
-    data class ShowRemovedSnackbar(val asset: Asset) : PortfolioScreenEffect()
+    data class ShowRemovedSnackBar(val asset: Asset) : PortfolioScreenEffect()
 
     data class SelectTab(val groupId: Long) : PortfolioScreenEffect()
 
@@ -73,9 +74,11 @@ class PortfolioViewModel(
     private val groupReorderSwapUseCase: GroupReorderSwapUseCase,
     private val analyticsManager: AnalyticsManager,
     private val timestampRepo: TimestampRepo,
-) : ViewModel(), ContainerHost<PortfolioScreenState, PortfolioScreenEffect> {
-    override val container: Container<PortfolioScreenState, PortfolioScreenEffect> =
-        container(PortfolioScreenState())
+) : ViewModel(),
+    OrbitContainerHost<PortfolioScreenState, PortfolioScreenState, PortfolioScreenEffect> {
+    override val container:
+        OrbitContainer<PortfolioScreenState, PortfolioScreenState, PortfolioScreenEffect> =
+        orbitContainer(PortfolioScreenState())
 
     init {
         init()
@@ -103,7 +106,7 @@ class PortfolioViewModel(
             if (result.added.isNotEmpty()) {
                 refreshPages()
                 postSideEffect(PortfolioScreenEffect.SelectTab(result.added.first().groupId))
-                postSideEffect(PortfolioScreenEffect.ShowSnackbarAdded(result.added.toList()))
+                postSideEffect(PortfolioScreenEffect.ShowSnackBarAdded(result.added.toList()))
             }
         }
 
@@ -119,7 +122,7 @@ class PortfolioViewModel(
             analyticsManager.logEvent("portfolio_asset_removed")
             val deleted = assetsRepo.removeAsset(asset.id)
             if (deleted) {
-                postSideEffect(PortfolioScreenEffect.ShowRemovedSnackbar(asset))
+                postSideEffect(PortfolioScreenEffect.ShowRemovedSnackBar(asset))
             }
         }
 

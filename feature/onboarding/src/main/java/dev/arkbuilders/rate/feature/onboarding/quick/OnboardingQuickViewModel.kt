@@ -5,9 +5,9 @@ import androidx.lifecycle.ViewModelProvider
 import dev.arkbuilders.rate.core.domain.repo.PreferenceKey
 import dev.arkbuilders.rate.core.domain.repo.Prefs
 import dev.arkbuilders.rate.feature.onboarding.di.OnboardingScope
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 import javax.inject.Inject
 
 enum class OnboardingQuickStep {
@@ -28,9 +28,11 @@ sealed class OnboardingQuickEffect {
 
 class OnboardingQuickViewModel(
     private val prefs: Prefs,
-) : ViewModel(), ContainerHost<OnboardingQuickState, OnboardingQuickEffect> {
-    override val container: Container<OnboardingQuickState, OnboardingQuickEffect> =
-        container(OnboardingQuickState())
+) : ViewModel(),
+    OrbitContainerHost<OnboardingQuickState, OnboardingQuickState, OnboardingQuickEffect> {
+    override val container:
+        OrbitContainer<OnboardingQuickState, OnboardingQuickState, OnboardingQuickEffect> =
+        orbitContainer(OnboardingQuickState())
 
     fun onNext() =
         intent {

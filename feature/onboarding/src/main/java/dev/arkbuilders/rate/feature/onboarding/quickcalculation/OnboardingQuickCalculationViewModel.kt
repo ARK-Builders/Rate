@@ -11,9 +11,9 @@ import dev.arkbuilders.rate.core.domain.repo.PreferenceKey
 import dev.arkbuilders.rate.core.domain.repo.Prefs
 import dev.arkbuilders.rate.feature.quick.domain.model.QuickCalculation
 import dev.arkbuilders.rate.feature.quick.domain.repo.QuickRepo
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 enum class OnboardingQuickCalcStep {
     PairSwipeToRight,
@@ -39,9 +39,19 @@ class OnboardingQuickCalculationViewModel(
     private val quickRepo: QuickRepo,
     private val prefs: Prefs,
     private val currencyRepo: CurrencyRepo,
-) : ViewModel(), ContainerHost<OnboardingQuickCalcState, OnboardingQuickCalcEffect> {
-    override val container: Container<OnboardingQuickCalcState, OnboardingQuickCalcEffect> =
-        container(OnboardingQuickCalcState())
+) : ViewModel(),
+    OrbitContainerHost<
+        OnboardingQuickCalcState,
+        OnboardingQuickCalcState,
+        OnboardingQuickCalcEffect,
+        > {
+    override val container:
+        OrbitContainer<
+            OnboardingQuickCalcState,
+            OnboardingQuickCalcState,
+            OnboardingQuickCalcEffect,
+            > =
+        orbitContainer(OnboardingQuickCalcState())
 
     init {
         intent {

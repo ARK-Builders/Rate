@@ -29,9 +29,10 @@ import dev.arkbuilders.rate.feature.quick.domain.usecase.CleanupInvalidQuickCalc
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.blockingIntent
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 import java.time.OffsetDateTime
 
 data class QuickScreenPage(
@@ -56,11 +57,11 @@ data class QuickScreenState(
 )
 
 sealed class QuickScreenEffect {
-    data class ShowSnackbarAdded(
+    data class ShowSnackBarAdded(
         val calculation: QuickCalculation,
     ) : QuickScreenEffect()
 
-    data class ShowRemovedSnackbar(val calculation: QuickCalculation) : QuickScreenEffect()
+    data class ShowRemovedSnackBar(val calculation: QuickCalculation) : QuickScreenEffect()
 
     data class NavigateToEdit(val calc: QuickCalculation) : QuickScreenEffect()
 
@@ -87,9 +88,9 @@ class QuickViewModel(
     private val analyticsManager: AnalyticsManager,
     private val prefs: Prefs,
     private val cleanupInvalidQuickCalculationsUseCase: CleanupInvalidQuickCalculationsUseCase,
-) : ViewModel(), ContainerHost<QuickScreenState, QuickScreenEffect> {
-    override val container: Container<QuickScreenState, QuickScreenEffect> =
-        container(QuickScreenState())
+) : ViewModel(), OrbitContainerHost<QuickScreenState, QuickScreenState, QuickScreenEffect> {
+    override val container: OrbitContainer<QuickScreenState, QuickScreenState, QuickScreenEffect> =
+        orbitContainer(QuickScreenState())
 
     init {
         init()
@@ -175,7 +176,7 @@ class QuickViewModel(
             }
             postSideEffect(QuickScreenEffect.LaunchInAppReview)
             postSideEffect(QuickScreenEffect.SelectTab(calculation.group.id))
-            postSideEffect(QuickScreenEffect.ShowSnackbarAdded(calculation))
+            postSideEffect(QuickScreenEffect.ShowSnackBarAdded(calculation))
         }
 
     fun onNavResultCancelled() =
@@ -245,7 +246,7 @@ class QuickViewModel(
             analyticsManager.logEvent("quick_calculation_deleted")
             val deleted = quickRepo.delete(calculation.id)
             if (deleted) {
-                postSideEffect(QuickScreenEffect.ShowRemovedSnackbar(calculation))
+                postSideEffect(QuickScreenEffect.ShowRemovedSnackBar(calculation))
             }
         }
 

@@ -11,9 +11,9 @@ import dev.arkbuilders.rate.feature.portfolio.domain.repo.PortfolioRepo
 import dev.arkbuilders.rate.feature.quick.domain.repo.QuickRepo
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 private const val UPDATE_RATES_TIMEOUT_MS = 1_500L
 
@@ -29,8 +29,8 @@ class SplashViewModel(
     private val prefs: Prefs,
     private val buildConfigFields: BuildConfigFields,
     private val currencyRepo: CurrencyRepo,
-) : ViewModel(), ContainerHost<Unit, SplashScreenEffect> {
-    override val container: Container<Unit, SplashScreenEffect> = container(Unit)
+) : ViewModel(), OrbitContainerHost<Unit, Unit, SplashScreenEffect> {
+    override val container: OrbitContainer<Unit, Unit, SplashScreenEffect> = orbitContainer(Unit)
 
     init {
         intent {

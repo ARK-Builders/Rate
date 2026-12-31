@@ -18,9 +18,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.blockingIntent
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 data class EditAssetScreenState(
     val asset: Asset = Asset.EMPTY,
@@ -41,9 +42,11 @@ class EditAssetViewModel(
     private val assetsRepo: PortfolioRepo,
     private val prefs: Prefs,
     private val analyticsManager: AnalyticsManager,
-) : ViewModel(), ContainerHost<EditAssetScreenState, EditAssetScreenEffect> {
-    override val container: Container<EditAssetScreenState, EditAssetScreenEffect> =
-        container(EditAssetScreenState())
+) : ViewModel(),
+    OrbitContainerHost<EditAssetScreenState, EditAssetScreenState, EditAssetScreenEffect> {
+    override val container:
+        OrbitContainer<EditAssetScreenState, EditAssetScreenState, EditAssetScreenEffect> =
+        orbitContainer(EditAssetScreenState())
 
     private val inputFlow = MutableSharedFlow<String>()
 

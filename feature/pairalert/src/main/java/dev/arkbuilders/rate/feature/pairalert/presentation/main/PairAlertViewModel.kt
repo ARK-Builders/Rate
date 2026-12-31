@@ -19,9 +19,9 @@ import dev.arkbuilders.rate.feature.pairalert.domain.repo.PairAlertRepo
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 import javax.inject.Inject
 
 data class PairAlertScreenPage(
@@ -62,9 +62,9 @@ class PairAlertViewModel(
     private val analyticsManager: AnalyticsManager,
     private val groupReorderSwapUseCase: GroupReorderSwapUseCase,
     private val notificationPermissionHelper: NotificationPermissionHelper,
-) : ViewModel(), ContainerHost<PairAlertScreenState, PairAlertEffect> {
-    override val container: Container<PairAlertScreenState, PairAlertEffect> =
-        container(
+) : ViewModel(), OrbitContainerHost<PairAlertScreenState, PairAlertScreenState, PairAlertEffect> {
+    override val container: OrbitContainer<PairAlertScreenState, PairAlertScreenState, PairAlertEffect> =
+        orbitContainer(
             PairAlertScreenState(),
         )
 
@@ -141,7 +141,7 @@ class PairAlertViewModel(
             pairAlertRepo.insert(pair)
         }
 
-    private suspend fun initPages() =
+    private fun initPages() =
         intent {
             val pairs = pairAlertRepo.getAll()
             val groups = groupRepo.getAllSorted(GroupFeatureType.PairAlert)
