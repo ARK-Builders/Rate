@@ -119,7 +119,7 @@ suspend fun handlePairAlertSideEffect(
             // Handled in Compose via snapshotFlow to wait for updated state before scrolling
         }
 
-        is PairAlertEffect.ShowSnackbarAdded -> {
+        is PairAlertEffect.ShowSnackBarAdded -> {
             val pair = effect.pair
             val aboveOrBelow =
                 if (pair.above())
@@ -145,7 +145,7 @@ suspend fun handlePairAlertSideEffect(
             snackState.showSnackbar(visuals)
         }
 
-        is PairAlertEffect.ShowRemovedSnackbar -> {
+        is PairAlertEffect.ShowRemovedSnackBar -> {
             val visuals =
                 NotifyRemovedSnackbarVisuals(
                     title =

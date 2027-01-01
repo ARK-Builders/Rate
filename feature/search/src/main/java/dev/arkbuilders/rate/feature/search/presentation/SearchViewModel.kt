@@ -12,9 +12,10 @@ import dev.arkbuilders.rate.core.domain.repo.CurrencyRepo
 import dev.arkbuilders.rate.core.domain.usecase.CalcFrequentCurrUseCase
 import dev.arkbuilders.rate.core.domain.usecase.SearchUseCase
 import dev.arkbuilders.rate.feature.search.di.SearchScope
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.blockingIntent
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 data class SearchScreenState(
     val prohibitedCodes: List<CurrencyCode> = emptyList(),
@@ -40,10 +41,14 @@ class SearchViewModel(
     private val calcFrequentCurrUseCase: CalcFrequentCurrUseCase,
     private val searchUseCase: SearchUseCase,
     private val analyticsManager: AnalyticsManager,
-) : ContainerHost<SearchScreenState, SearchScreenEffect>,
+) : OrbitContainerHost<SearchScreenState, SearchScreenState, SearchScreenEffect>,
     ViewModel() {
-    override val container: Container<SearchScreenState, SearchScreenEffect> =
-        container(SearchScreenState(prohibitedCodes = prohibitedCodes ?: emptyList()))
+    override val container: OrbitContainer<
+        SearchScreenState,
+        SearchScreenState,
+        SearchScreenEffect,
+        > =
+        orbitContainer(SearchScreenState(prohibitedCodes = prohibitedCodes ?: emptyList()))
 
     init {
         intent {

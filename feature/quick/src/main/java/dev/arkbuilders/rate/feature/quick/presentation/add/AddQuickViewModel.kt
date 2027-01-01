@@ -21,9 +21,10 @@ import dev.arkbuilders.rate.feature.quick.domain.model.QuickCalculation
 import dev.arkbuilders.rate.feature.quick.domain.repo.QuickRepo
 import dev.arkbuilders.rate.feature.quick.domain.usecase.ValidateQuickCalculationUseCase
 import dev.arkbuilders.rate.feature.search.presentation.SearchNavResult
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.blockingIntent
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 import java.time.OffsetDateTime
 
 data class AddQuickScreenState(
@@ -64,9 +65,11 @@ class AddQuickViewModel(
     private val codeUseStatRepo: CodeUseStatRepo,
     private val validateQuickCalculationUseCase: ValidateQuickCalculationUseCase,
     private val analyticsManager: AnalyticsManager,
-) : ViewModel(), ContainerHost<AddQuickScreenState, AddQuickScreenEffect> {
-    override val container: Container<AddQuickScreenState, AddQuickScreenEffect> =
-        container(AddQuickScreenState())
+) : ViewModel(),
+    OrbitContainerHost<AddQuickScreenState, AddQuickScreenState, AddQuickScreenEffect> {
+    override val container:
+        OrbitContainer<AddQuickScreenState, AddQuickScreenState, AddQuickScreenEffect> =
+        orbitContainer(AddQuickScreenState())
 
     init {
         intent {

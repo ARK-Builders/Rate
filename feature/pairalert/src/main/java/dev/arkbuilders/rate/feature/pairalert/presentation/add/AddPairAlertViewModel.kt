@@ -22,9 +22,10 @@ import dev.arkbuilders.rate.core.domain.usecase.GetGroupByIdOrCreateDefaultUseCa
 import dev.arkbuilders.rate.feature.pairalert.domain.model.PairAlert
 import dev.arkbuilders.rate.feature.pairalert.domain.repo.PairAlertRepo
 import dev.arkbuilders.rate.feature.search.presentation.SearchNavResult
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.blockingIntent
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 import java.math.BigDecimal
 
 data class AddPairAlertScreenState(
@@ -67,9 +68,11 @@ class AddPairAlertViewModel(
     private val convertUseCase: ConvertWithRateUseCase,
     private val getGroupByIdOrCreateDefaultUseCase: GetGroupByIdOrCreateDefaultUseCase,
     private val analyticsManager: AnalyticsManager,
-) : ViewModel(), ContainerHost<AddPairAlertScreenState, AddPairAlertScreenEffect> {
-    override val container: Container<AddPairAlertScreenState, AddPairAlertScreenEffect> =
-        container(AddPairAlertScreenState())
+) : ViewModel(),
+    OrbitContainerHost<AddPairAlertScreenState, AddPairAlertScreenState, AddPairAlertScreenEffect> {
+    override val container:
+        OrbitContainer<AddPairAlertScreenState, AddPairAlertScreenState, AddPairAlertScreenEffect> =
+        orbitContainer(AddPairAlertScreenState())
 
     init {
         pairAlertId?.let {
@@ -308,14 +311,14 @@ class AddPairAlertViewModel(
 
     private fun calcNewPriceOrPercent(state: AddPairAlertScreenState): Either<String, String> {
         return state.priceOrPercent
-            .mapLeft { price ->
+            .mapLeft {
                 if (state.oneTimeNotRecurrent) {
                     CurrUtils.roundOff(state.currentPrice * INITIAL_ONE_TIME_SCALE)
                 } else {
                     CurrUtils.roundOff(state.currentPrice / INITIAL_RECURRENT_SCALE)
                 }
             }
-            .map { percent ->
+            .map {
                 "5"
             }
     }

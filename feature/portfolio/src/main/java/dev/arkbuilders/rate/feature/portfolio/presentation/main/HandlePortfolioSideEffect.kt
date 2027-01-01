@@ -89,7 +89,7 @@ suspend fun handlePortfolioSideEffect(
             // Handled in Compose via snapshotFlow to wait for updated state before scrolling
         }
 
-        is PortfolioScreenEffect.ShowSnackbarAdded -> {
+        is PortfolioScreenEffect.ShowSnackBarAdded -> {
             val added =
                 effect.assets
                     .joinToString {
@@ -107,7 +107,7 @@ suspend fun handlePortfolioSideEffect(
             snackState.showSnackbar(visuals)
         }
 
-        is PortfolioScreenEffect.ShowRemovedSnackbar -> {
+        is PortfolioScreenEffect.ShowRemovedSnackBar -> {
             val removed =
                 CurrUtils.prepareToDisplay(effect.asset.value) +
                     " ${effect.asset.code}"

@@ -9,7 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import com.ramcosta.composedestinations.generated.quick.destinations.AddQuickScreenDestination
-import com.ramcosta.composedestinations.generated.quick.destinations.AddQuickScreenDestination.invoke
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import dev.arkbuilders.rate.core.presentation.CoreRString
 import dev.arkbuilders.rate.core.presentation.R
@@ -99,7 +98,7 @@ suspend fun handleQuickSideEffect(
     externalNavigator: QuickExternalNavigator,
 ) {
     when (effect) {
-        is QuickScreenEffect.ShowSnackbarAdded -> {
+        is QuickScreenEffect.ShowSnackBarAdded -> {
             val added =
                 ctx.getString(
                     R.string.quick_snackbar_new_added_to,
@@ -118,7 +117,7 @@ suspend fun handleQuickSideEffect(
             snackState.showSnackbar(visuals)
         }
 
-        is QuickScreenEffect.ShowRemovedSnackbar -> {
+        is QuickScreenEffect.ShowRemovedSnackBar -> {
             val removed =
                 ctx.getString(
                     CoreRString.quick_snackbar_new_added_to,

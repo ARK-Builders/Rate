@@ -22,9 +22,10 @@ import dev.arkbuilders.rate.feature.portfolio.domain.usecase.AddNewAssetsUseCase
 import dev.arkbuilders.rate.feature.portfolio.presentation.model.AddAssetsNavResult
 import dev.arkbuilders.rate.feature.portfolio.presentation.model.NavAsset
 import dev.arkbuilders.rate.feature.search.presentation.SearchNavResult
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.blockingIntent
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 import timber.log.Timber
 
 data class AddAssetState(
@@ -58,9 +59,9 @@ class AddAssetViewModel(
     private val getGroupByIdOrCreateDefaultUseCase: GetGroupByIdOrCreateDefaultUseCase,
     private val analyticsManager: AnalyticsManager,
     private val addNewAssetsUseCase: AddNewAssetsUseCase,
-) : ViewModel(), ContainerHost<AddAssetState, AddAssetSideEffect> {
-    override val container: Container<AddAssetState, AddAssetSideEffect> =
-        container(AddAssetState())
+) : ViewModel(), OrbitContainerHost<AddAssetState, AddAssetState, AddAssetSideEffect> {
+    override val container: OrbitContainer<AddAssetState, AddAssetState, AddAssetSideEffect> =
+        orbitContainer(AddAssetState())
 
     init {
         intent {

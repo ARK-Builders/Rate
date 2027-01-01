@@ -19,9 +19,9 @@ import dev.arkbuilders.rate.feature.pairalert.domain.repo.PairAlertRepo
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import org.orbitmvi.orbit.Container
-import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.viewmodel.container
+import org.orbitmvi.orbit.OrbitContainer
+import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.viewmodel.orbitContainer
 import javax.inject.Inject
 
 data class PairAlertScreenPage(
@@ -48,11 +48,11 @@ sealed class PairAlertEffect {
 
     data class SelectTab(val groupId: Long) : PairAlertEffect()
 
-    data class ShowSnackbarAdded(
+    data class ShowSnackBarAdded(
         val pair: PairAlert,
     ) : PairAlertEffect()
 
-    data class ShowRemovedSnackbar(val pair: PairAlert) : PairAlertEffect()
+    data class ShowRemovedSnackBar(val pair: PairAlert) : PairAlertEffect()
 }
 
 class PairAlertViewModel(
@@ -62,9 +62,10 @@ class PairAlertViewModel(
     private val analyticsManager: AnalyticsManager,
     private val groupReorderSwapUseCase: GroupReorderSwapUseCase,
     private val notificationPermissionHelper: NotificationPermissionHelper,
-) : ViewModel(), ContainerHost<PairAlertScreenState, PairAlertEffect> {
-    override val container: Container<PairAlertScreenState, PairAlertEffect> =
-        container(
+) : ViewModel(), OrbitContainerHost<PairAlertScreenState, PairAlertScreenState, PairAlertEffect> {
+    override val container:
+        OrbitContainer<PairAlertScreenState, PairAlertScreenState, PairAlertEffect> =
+        orbitContainer(
             PairAlertScreenState(),
         )
 
@@ -98,7 +99,7 @@ class PairAlertViewModel(
             val pair = pairAlertRepo.getById(newPairId) ?: return@intent
             initPages()
             postSideEffect(PairAlertEffect.SelectTab(pair.group.id))
-            postSideEffect(PairAlertEffect.ShowSnackbarAdded(pair))
+            postSideEffect(PairAlertEffect.ShowSnackBarAdded(pair))
         }
 
     fun onNewPair(pairId: Long? = null) =
@@ -133,7 +134,7 @@ class PairAlertViewModel(
         intent {
             val deleted = pairAlertRepo.delete(pairAlert.id)
             if (deleted)
-                postSideEffect(PairAlertEffect.ShowRemovedSnackbar(pairAlert))
+                postSideEffect(PairAlertEffect.ShowRemovedSnackBar(pairAlert))
         }
 
     fun undoDelete(pair: PairAlert) =
@@ -141,7 +142,7 @@ class PairAlertViewModel(
             pairAlertRepo.insert(pair)
         }
 
-    private suspend fun initPages() =
+    private fun initPages() =
         intent {
             val pairs = pairAlertRepo.getAll()
             val groups = groupRepo.getAllSorted(GroupFeatureType.PairAlert)
