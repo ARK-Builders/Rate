@@ -1,33 +1,31 @@
 package dev.arkbuilders.rate.feature.quick.domain.usecase
 
+import dev.arkbuilders.rate.core.domain.repo.CurrencyRepo
 import dev.arkbuilders.rate.core.domain.usecase.ConvertWithRateUseCase
 import dev.arkbuilders.rate.feature.quick.domain.model.PinnedQuickCalculation
 import dev.arkbuilders.rate.feature.quick.domain.model.QuickCalculation
-import dev.arkbuilders.rate.feature.quick.domain.repo.QuickRepo
 import java.time.OffsetDateTime
 
 class GetSortedPinnedQuickCalculationsUseCase(
-    private val quickRepo: QuickRepo,
+    private val currencyRepo: CurrencyRepo,
     private val convertUseCase: ConvertWithRateUseCase,
 ) {
-    suspend operator fun invoke() =
-        quickRepo.getAll()
-            .filter { it.isPinned() }
-            .map {
-                mapCalculationToPinned(it)
-            }
-            .sortedByDescending { it.calculation.pinnedDate }
+    suspend operator fun invoke(
+        pinned: List<QuickCalculation>,
+        ratesUpdatedAt: OffsetDateTime?,
+    ): List<PinnedQuickCalculation> {
+        if (pinned.isEmpty()) return emptyList()
 
-    private suspend fun mapCalculationToPinned(calc: QuickCalculation): PinnedQuickCalculation {
-        val actualTo =
-            calc.to.map { to ->
-                val (amount, _) = convertUseCase.invoke(calc.from, calc.amount, to.code)
-                amount
-            }
-        return PinnedQuickCalculation(
-            calc,
-            actualTo,
-            OffsetDateTime.now(),
-        )
+        val rates = currencyRepo.getCodeToCurrencyRate()
+        return pinned.sortedByDescending { it.pinnedDate }.mapNotNull { calc ->
+            if (rates[calc.from]?.rate?.signum() != 1 || calc.to.isEmpty()) return@mapNotNull null
+            if (calc.to.any { rates[it.code]?.rate?.signum() != 1 }) return@mapNotNull null
+
+            val actualTo =
+                calc.to.map { to ->
+                    convertUseCase(calc.from, calc.amount, to.code, rates).first
+                }
+            PinnedQuickCalculation(calc, actualTo, ratesUpdatedAt ?: calc.calculatedDate)
+        }
     }
 }

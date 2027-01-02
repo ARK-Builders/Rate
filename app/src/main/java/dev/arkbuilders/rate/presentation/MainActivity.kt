@@ -1,6 +1,5 @@
 package dev.arkbuilders.rate.presentation
 
-import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -11,7 +10,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import dev.arkbuilders.rate.core.presentation.theme.ARKRateTheme
-import dev.arkbuilders.rate.feature.quickwidget.presentation.QuickCalculationsWidgetReceiver
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,14 +28,5 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-    }
-
-    override fun onStop() {
-        sendBroadcast(
-            Intent(this, QuickCalculationsWidgetReceiver::class.java).apply {
-                action = QuickCalculationsWidgetReceiver.PINNED_CALCULATIONS_REFRESH
-            },
-        )
-        super.onStop()
     }
 }
