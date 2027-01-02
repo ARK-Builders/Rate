@@ -87,7 +87,7 @@ class QuickCalculationsWidget : GlanceAppWidget() {
                                 CoreRString.quick_add_new_calculation,
                             ),
                     )
-                    if (LocalSize.current.width >= 300.dp) {
+                    if (page != null && LocalSize.current.width >= 300.dp) {
                         Text(
                             modifier = GlanceModifier.defaultWeight(),
                             text = context.getString(CoreRString.quick_pinned_calculations),
